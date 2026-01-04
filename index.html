@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kirana</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+  <!-- Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body class="bg-gray-100">
+  <div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+/* ---------------- HEADER ---------------- */
+function Header({ title, onBack }) {
+  return (
+    <div className="flex items-center gap-3 p-4 bg-white shadow sticky top-0 z-10">
+      <button onClick={onBack} className="text-xl">←</button>
+      <h1 className="text-lg font-bold">{title}</h1>
+    </div>
+  );
+}
+
+/* ---------------- APP ---------------- */
+function App() {
+  const [page, setPage] = useState("login");
+  const [cart, setCart] = useState({});
+
+  if (page === "login") return <Login setPage={setPage} />;
+
+  return (
+    <>
+      {page === "profile" && <Header title="Your Details" onBack={() => setPage("login")} />}
+      {page === "shop" && <Header title="Shop" onBack={() => setPage("profile")} />}
+      {page === "cart" && <Header title="Checkout" onBack={() => setPage("shop")} />}
+
+      {page === "profile" && <Profile setPage={setPage} />}
+      {page === "shop" && <Shop setPage={setPage} cart={cart} setCart={setCart} />}
+      {page === "cart" && <Cart cart={cart} />}
+    </>
+  );
+}
+
+/* ---------------- LOGIN ---------------- */
+function Login({ setPage }) {
+  const [phone, setPhone] = useState("");
+
+  return (
+    <div className="h-screen flex items-center justify-center">
+      <div className="bg-white p-6 rounded-2xl w-11/12 max-w-sm shadow-xl">
+        <h1 className="text-2xl font-bold text-green-600 text-center">Kirana</h1>
+        <p className="text-center text-gray-500 mb-4">Groceries delivered fast</p>
+
+        <input
+          className="w-full border rounded-xl p-3 mb-4"
+          placeholder="Mobile number"
+          onChange={e => setPhone(e.target.value)}
+        />
+
+        <button
+          className="w-full bg-green-600 text-white py-3 rounded-xl font-semibold"
+          onClick={() => {
+            if (!phone) return alert("Enter phone");
+            localStorage.setItem("phone", phone);
+            setPage("profile");
+          }}
+        >
+          Continue
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- PROFILE ---------------- */
+function Profile({ setPage }) {
+  const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+
+  return (
+    <div className="p-4">
+      <input className="w-full border p-3 rounded-xl mb-3"
+        placeholder="Full Name"
+        onChange={e => setName(e.target.value)} />
+
+      <input className="w-full border p-3 rounded-xl mb-3"
+        placeholder="Address"
+        onChange={e => setAddress(e.target.value)} />
+
+      <button
+        className="w-full bg-green-600 text-white py-3 rounded-xl font-bold"
+        onClick={() => {
+          if (!name || !address) return alert("Fill all details");
+          localStorage.setItem("user", JSON.stringify({
+            name, address, phone: localStorage.getItem("phone")
+          }));
+          setPage("shop");
+        }}
+      >
+        Start Shopping
+      </button>
+    </div>
+  );
+}
+
+/* ---------------- SHOP ---------------- */
+function Shop({ setPage, cart, setCart }) {
+
+  const products = [
+    {
+      name: "Rice 1kg",
+      price: 60,
+      img: "https://th.bing.com/th/id/R.8c67ea9d8fdfc56873e29339d1f1b124?rik=SxiG%2faVMwtA3ng&riu=http%3a%2f%2fpluspng.com%2fimg-png%2fsack-of-rice-png-a-2000.jpg&ehk=psIKFKFV%2flH498HtNPL6qcmboGfGIqB%2b5YWoEM7HYv8%3d&risl=&pid=ImgRaw&r=0"
+    },
+    {
+      name: "Wheat Atta 1kg",
+      price: 45,
+      img: "https://5.imimg.com/data5/LW/JW/GA/ANDROID-65289178/product-jpeg-1000x1000.jpg"
+    },
+    {
+      name: "Sugar 1kg",
+      price: 40,
+      img: "https://media.istockphoto.com/id/1463356584/photo/closeup-sugar-piling-up-the-shape-of-the-hill-from-wooden-spoons-and-sugar-cubes-on-a-black.jpg?b=1&s=170667a&w=0&k=20&c=e1I8WG_8eJaa6_yQSWhQwzLC8E-ih-1L2poSbvfH10M="
+    },
+    {
+      name: "Cooking Oil 1L",
+      price: 150,
+      img: "https://www.bing.com/th/id/OIP.Rwg6_q5QAJNhkI1FTG0efgHaE8?w=243&h=211&c=8&rs=1&qlt=90&o=6&dpr=1.3&pid=3.1&rm=2"
+    },
+    {
+      name: "Salt 1kg",
+      price: 20,
+      img: "https://th.bing.com/th/id/OIP.fy8LrvQYi5tWKt7Xtx6l3AHaE7?w=228&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
+    }
+  ];
+
+  const add = (p) => setCart({ ...cart, [p]: (cart[p] || 0) + 1 });
+  const remove = (p) => {
+    const copy = { ...cart };
+    copy[p] > 1 ? copy[p]-- : delete copy[p];
+    setCart(copy);
+  };
+
+  const totalItems = Object.values(cart).reduce((a,b) => a+b, 0);
+
+  return (
+    <div className="pb-28">
+      <div className="grid grid-cols-2 gap-3 p-3">
+        {products.map(p => (
+          <div key={p.name} className="bg-white p-3 rounded-2xl shadow">
+            <img src={p.img} className="h-24 w-full object-cover rounded-xl mb-2" />
+            <h4 className="text-sm font-medium">{p.name}</h4>
+            <p className="text-green-600 font-bold">₹{p.price}</p>
+
+            {!cart[p.name] ? (
+              <button
+                onClick={() => add(p.name)}
+                className="mt-2 w-full bg-green-100 text-green-700 py-2 rounded-xl">
+                Add
+              </button>
+            ) : (
+              <div className="mt-2 flex items-center justify-between bg-green-50 rounded-xl px-3 py-1">
+                <button onClick={() => remove(p.name)}>−</button>
+                <span className="font-bold">{cart[p.name]}</span>
+                <button onClick={() => add(p.name)}>+</button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {totalItems > 0 && (
+        <div
+          onClick={() => setPage("cart")}
+          className="fixed bottom-4 left-4 right-4 bg-green-600 text-white py-4 rounded-2xl text-center font-bold">
+          {totalItems} items • View Cart
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- CART ---------------- */
+function Cart({ cart }) {
+  const user = JSON.parse(localStorage.getItem("user"));
+  let msg = "🛒 New Kirana Order\n\n";
+
+  Object.keys(cart).forEach(p => msg += `${p} x ${cart[p]}\n`);
+  msg += `\n${user.name}\n${user.phone}\n${user.address}`;
+
+  return (
+    <div className="p-4 pb-24">
+      {Object.keys(cart).map(p => (
+        <div key={p} className="flex justify-between bg-white p-3 mb-2 rounded-xl">
+          <span>{p}</span>
+          <b>x {cart[p]}</b>
+        </div>
+      ))}
+
+      <button
+        onClick={() =>
+          window.open(
+            `https://wa.me/9182094139?text=${encodeURIComponent(msg)}`,
+            "_blank"
+          )
+        }
+        className="fixed bottom-4 left-4 right-4 bg-green-600 text-white py-4 rounded-2xl font-bold">
+        Place Order
+      </button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
